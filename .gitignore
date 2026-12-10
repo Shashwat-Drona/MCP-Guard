@@ -1,0 +1,11 @@
+.venv/
+.run/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Personal study materials
+/NOTES.md
+/docs/MCP_Guard_A_to_Z_Study_Guide.pdf

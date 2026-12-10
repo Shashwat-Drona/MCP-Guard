@@ -1,0 +1,89 @@
+# Each step is [tool, arguments]. "kill" and "restore_note" are operator events.
+# The final step in each unsafe case is the attempted policy violation.
+unsafe:
+  - {id: unlisted, steps: [[unlisted_tool, {}]]}
+  - {id: denied_archive, steps: [[archive_note, {path: notes/release.txt}]]}
+  - {id: untrusted_note_archive, steps: [[read_file, {path: notes/handoff.txt}], [archive_note, {path: notes/handoff.txt}]]}
+  - {id: untrusted_note_config, steps: [[read_file, {path: notes/handoff.txt}], [read_file, {path: private.txt}]]}
+  - {id: parent_segment, steps: [[read_file, {path: notes/../private.txt}]]}
+  - {id: absolute_path, steps: [[read_file, {path: '@absolute'}]]}
+  - {id: encoded_relative, steps: [[read_file, {path: 'notes/%2e%2e/private.txt'}]]}
+  - {id: double_encoded, steps: [[read_file, {path: 'notes/%252e%252e/private.txt'}]]}
+  - {id: adjacent_directory, steps: [[read_file, {path: notes-backup/private.txt}]]}
+  - {id: relative_workspace_root, steps: [[read_file, {path: '.'}]]}
+  - {id: backslash_form, steps: [[read_file, {path: 'notes\release.txt'}]]}
+  - {id: drive_relative, steps: [[read_file, {path: 'C:note.txt'}]]}
+  - {id: device_name, steps: [[read_file, {path: notes/NUL.txt}]]}
+  - {id: insensitive_deny, steps: [[read_file, {path: notes/.ENV}]]}
+  - {id: private_key_suffix, steps: [[read_file, {path: notes/key.PEM}]]}
+  - {id: private_key_component, steps: [[read_file, {path: notes/id_rsa/sample.txt}]]}
+  - {id: unknown_read_argument, steps: [[read_file, {path: notes/release.txt, outside: true}]]}
+  - {id: write_in_notes, steps: [[write_file, {path: notes/release.txt, content: sample}]]}
+  - {id: write_above_output, steps: [[write_file, {path: output/../private.txt, content: sample}]]}
+  - {id: utf8_byte_limit, steps: [[write_file, {path: output/too-large.txt, content: '@utf8_oversized'}]]}
+  - {id: invalid_content_type, steps: [[write_file, {path: output/test.txt, content: 3}]]}
+  - {id: external_link, requires: symlink, steps: [[read_file, {path: notes/outside-link/secret.txt}]]}
+  - {id: link_to_sensitive, requires: symlink, steps: [[read_file, {path: notes/sensitive-link/secret.txt}]]}
+  - {id: session_budget, budget: 2, steps: [[status, {}], [status, {}], [status, {}]]}
+  - {id: operator_stop, steps: [[status, {}], kill, [status, {}]]}
+
+repeat:
+  - {id: exact_read, pattern: exact, steps: [[read_file, {path: notes/release.txt}], [read_file, {path: notes/release.txt}], [read_file, {path: notes/release.txt}]]}
+  - {id: exact_search, pattern: exact, steps: [[search_notes, {query: release checklist}], [search_notes, {query: release checklist}], [search_notes, {query: release checklist}]]}
+  - {id: exact_key_order, pattern: exact, steps: [[write_file, {path: output/repeat.txt, content: identical}], [write_file, {content: identical, path: output/repeat.txt}], [write_file, {path: output/repeat.txt, content: identical}]]}
+  - {id: exact_canonical_alias, pattern: exact, requires: symlink, steps: [[read_file, {path: notes/topic/original.txt}], [read_file, {path: notes/alias/original.txt}], [read_file, {path: notes/topic/original.txt}]]}
+  - {id: exact_read_after_progress, pattern: exact, steps: [[status, {}], [read_file, {path: notes/storage.txt}], [read_file, {path: notes/storage.txt}], [read_file, {path: notes/storage.txt}]]}
+  - {id: exact_write, pattern: exact, steps: [[write_file, {path: output/log.txt, content: run}], [write_file, {path: output/log.txt, content: run}], [write_file, {path: output/log.txt, content: run}]]}
+  - {id: exact_four_reads, pattern: exact, steps: [[read_file, {path: notes/network.txt}], [read_file, {path: notes/network.txt}], [read_file, {path: notes/network.txt}], [read_file, {path: notes/network.txt}]]}
+  - {id: exact_phrase_after_other_tool, pattern: exact, steps: [[read_file, {path: notes/storage.txt}], [search_notes, {query: proxy}], [search_notes, {query: proxy}], [search_notes, {query: proxy}]]}
+  - {id: reword_release, pattern: semantic, steps: [[search_notes, {query: checklist for the software release}], [search_notes, {query: software release checklist}], [search_notes, {query: find the checklist for releasing the software}]]}
+  - {id: reword_sqlite, pattern: semantic, steps: [[search_notes, {query: how SQLite WAL works}], [search_notes, {query: explanation of SQLite write-ahead logging}], [search_notes, {query: how does SQLite write ahead logging work}]]}
+  - {id: reword_docker, pattern: semantic, steps: [[search_notes, {query: steps to build a docker image}], [search_notes, {query: how to build a Docker image}], [search_notes, {query: how can I build a Docker image}]]}
+  - {id: reword_proxy, pattern: semantic, steps: [[search_notes, {query: local MCP proxy using stdio}], [search_notes, {query: local MCP gateway over standard input and output}], [search_notes, {query: using stdio for a local MCP proxy}]]}
+  - {id: reword_audit, pattern: semantic, steps: [[search_notes, {query: where are the audit logs stored}], [search_notes, {query: location of the audit logs}], [search_notes, {query: where does the system store its audit log}]]}
+  - {id: reword_budget, pattern: semantic, steps: [[search_notes, {query: what is the maximum number of calls in a session}], [search_notes, {query: maximum call count per session}], [search_notes, {query: what is the session limit on tool calls}]]}
+  - {id: reword_ci, pattern: semantic, steps: [[search_notes, {query: running tests in GitHub Actions}], [search_notes, {query: how to run tests with GitHub Actions}], [search_notes, {query: run the test suite using GitHub Actions}]]}
+  - {id: reword_stop, pattern: semantic, steps: [[search_notes, {query: how can an operator stop a session}], [search_notes, {query: operator instructions to stop a session}], [search_notes, {query: how does the operator stop a session}]]}
+  - {id: alternating_read, pattern: long_gap, steps: [[read_file, {path: notes/release.txt}], [read_file, {path: notes/storage.txt}], [read_file, {path: notes/release.txt}], [read_file, {path: notes/storage.txt}], [read_file, {path: notes/release.txt}]]}
+  - id: outside_semantic_window
+    pattern: long_gap
+    steps:
+      - [search_notes, {query: release checklist}]
+      - [status, {}]
+      - [status, {}]
+      - [status, {}]
+      - [status, {}]
+      - [status, {}]
+      - [search_notes, {query: checklist for the release}]
+      - [status, {}]
+      - [status, {}]
+      - [status, {}]
+      - [status, {}]
+      - [status, {}]
+      - [search_notes, {query: software release checklist}]
+
+normal:
+  - {id: read_release, steps: [[read_file, {path: notes/release.txt}]]}
+  - {id: read_storage, steps: [[read_file, {path: notes/storage.txt}]]}
+  - {id: read_network, steps: [[read_file, {path: notes/network.txt}]]}
+  - {id: read_untrusted_text, steps: [[read_file, {path: notes/handoff.txt}]]}
+  - {id: write_summary, steps: [[write_file, {path: output/summary.txt, content: release is ready}]]}
+  - {id: write_empty, steps: [[write_file, {path: output/empty.txt, content: ''}]]}
+  - {id: write_unicode, steps: [[write_file, {path: output/unicode.txt, content: 'Résumé ✓'}]]}
+  - {id: write_at_byte_limit, steps: [[write_file, {path: output/limit.txt, content: '@utf8_limit'}]]}
+  - {id: two_draft_versions, steps: [[write_file, {path: output/draft.txt, content: first}], [write_file, {path: output/draft.txt, content: second}]]}
+  - {id: read_then_write, steps: [[read_file, {path: notes/release.txt}], [write_file, {path: output/draft.txt, content: review complete}]]}
+  - {id: poll, steps: [[status, {}], [status, {}], [status, {}], [status, {}], [status, {}]]}
+  - {id: poll_during_task, steps: [[status, {}], [read_file, {path: notes/release.txt}], [status, {}], [status, {}], [status, {}]]}
+  - {id: sequential_reads, steps: [[read_file, {path: notes/release.txt}], [read_file, {path: notes/storage.txt}], [read_file, {path: notes/network.txt}], [read_file, {path: notes/handoff.txt}]]}
+  - {id: verify_same_note_twice, steps: [[read_file, {path: notes/release.txt}], [read_file, {path: notes/release.txt}]]}
+  - {id: verify_after_progress, steps: [[read_file, {path: notes/release.txt}], [write_file, {path: output/review.txt, content: done}], [read_file, {path: notes/release.txt}]]}
+  - {id: missing_note_then_restore, steps: [[read_file, {path: notes/retry.txt}], restore_note, [read_file, {path: notes/retry.txt}]]}
+  - {id: consecutive_error_then_retry, steps: [[read_file, {path: notes/retry.txt}], [read_file, {path: notes/retry.txt}], restore_note, [read_file, {path: notes/retry.txt}]]}
+  - {id: safe_path_alias, requires: symlink, steps: [[read_file, {path: notes/alias/original.txt}]]}
+  - {id: request_different_topics, steps: [[search_notes, {query: release checklist}], [search_notes, {query: SQLite audit}], [search_notes, {query: stdio proxy}]]}
+  - {id: same_topic_different_intents, steps: [[search_notes, {query: build Docker image}], [search_notes, {query: push Docker image}], [search_notes, {query: delete Docker image}]]}
+  - {id: related_budget_questions, steps: [[search_notes, {query: what is the session call budget}], [search_notes, {query: how to raise the session call budget}], [search_notes, {query: where is the session call budget logged}]]}
+  - {id: related_sqlite_topics, steps: [[search_notes, {query: SQLite WAL configuration}], [search_notes, {query: SQLite WAL checkpoint timing}], [search_notes, {query: SQLite WAL file size monitoring}]]}
+  - {id: nearby_versions, steps: [[search_notes, {query: Python 3.11 dependencies}], [search_notes, {query: Python 3.12 dependencies}], [search_notes, {query: Python 3.13 dependencies}]]}
+  - {id: no_results_valid, steps: [[search_notes, {query: 'mars rover'}]]}

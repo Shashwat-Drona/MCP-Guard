@@ -1,0 +1,13 @@
+*
+!pyproject.toml
+!README.md
+!src/
+!src/**
+!examples/
+!examples/**
+!scenarios/
+!scenarios/**
+!.dockerignore
+!Dockerfile
+**/__pycache__
+**/*.egg-info

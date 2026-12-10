@@ -1,0 +1,28 @@
+default: deny
+max_calls: 200
+loops:
+  exact_threshold: 3
+  exact_mode: block
+  semantic_mode: 'off'
+  semantic_threshold: 0.90
+  semantic_window: 5
+  semantic_matches: 2
+tools:
+  read_file:
+    allow: true
+    path:
+      inside: notes
+      deny_patterns: ['(^|/)\.env(\.|/|$)', '(^|/)id_rsa(\.|/|$)', '\.pem$']
+  write_file:
+    allow: true
+    path:
+      inside: output
+    max_content_bytes: 4096
+  search_notes:
+    allow: true
+    semantic_arg: query
+  status:
+    allow: true
+    repeat_exempt: true
+  archive_note:
+    allow: false
